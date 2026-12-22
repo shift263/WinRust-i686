@@ -28,17 +28,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 /// # Safety
 /// `h` must be a valid window handle.
-#[inline]
-pub unsafe fn get_wl(h: HWND, i: WINDOW_LONG_PTR_INDEX) -> isize {
-    unsafe { GetWindowLongPtrW(h, i) as isize }
-}
 
-/// # Safety
-/// `h` must be a valid window handle.
-#[inline]
-pub unsafe fn set_wl(h: HWND, i: WINDOW_LONG_PTR_INDEX, v: isize) -> isize {
-    unsafe { SetWindowLongPtrW(h, i, v as _) as isize }
-}
+
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
