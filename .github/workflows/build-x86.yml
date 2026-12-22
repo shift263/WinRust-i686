@@ -1,0 +1,48 @@
+name: Build 32-bit (x86)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-x86:
+    runs-on: windows-latest
+    env:
+      # 优先级高于 rust-toolchain.toml 和 rustup default
+      RUSTUP_TOOLCHAIN: stable-i686-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 安装 32 位 Rust 工具链
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-i686-pc-windows-msvc --profile minimal --component clippy
+          rustc -vV
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: i686
+
+      - name: 构建全部（插件 → payload → 安装器）
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
+
+      - name: 确认是 32 位 PE 文件
+        shell: pwsh
+        run: |
+          $f = "target\release\plugin-launcher.exe"
+          $b = [IO.File]::ReadAllBytes($f)
+          $pe = [BitConverter]::ToInt32($b, 0x3C)
+          $m = [BitConverter]::ToUInt16($b, $pe + 4)
+          "Machine = 0x{0:X}" -f $m
+          if ($m -ne 0x14C) { throw "不是 x86 (0x14C) 程序" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinRust-x86
+          path: |
+            target/release/plugin-launcher.exe
+            payload/*.exe
