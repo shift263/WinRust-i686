@@ -31,6 +31,8 @@ use std::sync::{
     Condvar, Mutex, OnceLock,
     atomic::{AtomicBool, AtomicIsize, AtomicU64, Ordering::{Acquire, Relaxed, Release}},
 };
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetWindowLongPtrW};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
