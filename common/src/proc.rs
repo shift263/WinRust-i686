@@ -3,15 +3,12 @@ use std::{ffi::c_void, ptr::null_mut};
 use windows_sys::Win32::{
     Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
     System::{
-        Diagnostics::{
-            Debug::ReadProcessMemory,
-            ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS},
-        },
+        Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS},
         Threading::{OpenProcess, TerminateProcess},
     },
 };
 
-const _: () = assert!(size_of::<usize>() == 8, "the PEB offsets below are x64"); // shortcut: x64 only, add the x86 offsets if a 32-bit build appears
+
 
 #[link(name = "ntdll")]
 unsafe extern "system" {
@@ -90,39 +87,52 @@ pub fn pids(name: &str) -> Vec<u32> {
     list().into_iter().filter(|(_, n)| n.eq_ignore_ascii_case(name)).map(|p| p.0).collect()
 }
 
-/// The command line of a process of the same user, read from its PEB. None when it cannot be opened.
+/// The command line of a process, via ProcessCommandLineInformation (Windows 8.1+). No PEB offsets, so the same code
+/// works for x86 and x64 builds, and a 32-bit build can also read 64-bit processes. None when it cannot be opened.
 pub fn cmdline(pid: u32) -> Option<String> {
+    use windows_sys::Win32::System::Threading::PROCESS_QUERY_LIMITED_INFORMATION;
+
+    /// UNICODE_STRING; repr(C) gives the right layout on both x86 (8 bytes) and x64 (16 bytes).
+    #[repr(C)]
+    struct UnicodeString {
+        len: u16, // in bytes
+        _max: u16,
+        buf: *const u16,
+    }
+    const PROCESS_COMMAND_LINE_INFORMATION: u32 = 60;
+
     unsafe {
-        let h = OpenProcess(0x0410, 0, pid); // QUERY_INFORMATION | VM_READ
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
         if h.is_null() {
             return None;
         }
-        let read = |addr: usize, buf: *mut c_void, n: usize| ReadProcessMemory(h, addr as *const c_void, buf, n, null_mut()) != 0;
         let r = (|| {
-            let mut pbi = [0usize; 6]; // PROCESS_BASIC_INFORMATION: [1] = PebBaseAddress
-            if NtQueryInformationProcess(h, 0, pbi.as_mut_ptr().cast(), 48, null_mut()) != 0 {
+            // First call only asks for the size (fails with a length mismatch status, which is expected).
+            let mut need = 0u32;
+            NtQueryInformationProcess(h, PROCESS_COMMAND_LINE_INFORMATION, null_mut(), 0, &mut need);
+            if (need as usize) < size_of::<UnicodeString>() {
                 return None;
             }
-            let mut params = 0usize; // PEB.ProcessParameters
-            if !read(pbi[1] + 0x20, (&mut params as *mut usize).cast(), 8) {
+            // usize-aligned buffer: the UNICODE_STRING header, followed by the text it points into.
+            let mut mem = vec![0usize; (need as usize).div_ceil(size_of::<usize>())];
+            let cap = (mem.len() * size_of::<usize>()) as u32;
+            if NtQueryInformationProcess(h, PROCESS_COMMAND_LINE_INFORMATION, mem.as_mut_ptr().cast(), cap, &mut need) < 0 {
                 return None;
             }
-            let mut us = [0u8; 16]; // RTL_USER_PROCESS_PARAMETERS.CommandLine, a UNICODE_STRING: len u16, max u16, pad, buffer ptr
-            if !read(params + 0x70, us.as_mut_ptr().cast(), 16) {
-                return None;
+            let us = &*(mem.as_ptr() as *const UnicodeString);
+            let units = us.len as usize / 2;
+            if units == 0 || us.buf.is_null() {
+                return Some(String::new());
             }
-            let len = crate::utf16::whole_units(u16::from_le_bytes([us[0], us[1]]) as usize);
-            let buf = usize::from_le_bytes(us[8..16].try_into().ok()?);
-            let mut w = vec![0u16; len / 2];
-            if !read(buf, w.as_mut_ptr().cast(), len) {
-                return None;
-            }
-            Some(String::from_utf16_lossy(&w))
+            Some(String::from_utf16_lossy(std::slice::from_raw_parts(us.buf, units)))
         })();
         CloseHandle(h);
         r
     }
 }
+
+
+
 
 pub fn kill(pid: u32) {
     unsafe {
