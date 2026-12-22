@@ -49,7 +49,7 @@ pub mod tables;
 pub mod touch;
 pub mod tweaks;
 pub mod usage;
-pub mod utf16;
+/// pub mod utf16;
 pub mod svc;
 pub mod wallpaper;
 pub mod window_list;
