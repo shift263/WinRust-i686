@@ -24,6 +24,8 @@ use rust_glass::prelude::*;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetWindowLongPtrW};
 
 /// Which glass a surface is made of.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
