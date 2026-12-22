@@ -4,6 +4,8 @@ use windows_sys::Win32::UI::{
     Controls::{DRAWITEMSTRUCT, ODS_FOCUS, ODS_SELECTED},
     HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetThreadDpiAwarenessContext},
 };
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetWindowLongPtrW};
 
 const ACTION: i32 = 101;
 
