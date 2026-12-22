@@ -39,6 +39,18 @@ jobs:
             if ($n -ne $c) { Set-Content $_.FullName $n; "patched: $($_.Name)" }
           }
 
+      - name: Patch copy paths for target triple
+        shell: pwsh
+        run: |
+          $f = 'scripts\build-plugins.ps1'
+          $c = Get-Content $f -Raw
+          $new = '($src.Trim() -replace ''target[\\/]+release'', "target\$env:CARGO_BUILD_TARGET\release")'
+          if ($c -notmatch [regex]::Escape($new)) {
+            $c = $c.Replace('$src.Trim()', $new)
+            Set-Content $f $c -NoNewline
+          }
+          Select-String -Path $f -Pattern 'Copy-Item'
+
       - name: 32 位单元测试 (common)          # ← 新增
         shell: pwsh
         run: cargo test -p winrust-common --target i686-pc-windows-msvc
