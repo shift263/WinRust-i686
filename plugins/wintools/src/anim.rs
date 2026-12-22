@@ -3,6 +3,7 @@ use crate::gui::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::time::Instant;
+use crate::wl::{get_wl, set_wl};
 
 const OPEN_MS: f32 = 220.0;
 const HOVER_MS: f32 = 140.0;
