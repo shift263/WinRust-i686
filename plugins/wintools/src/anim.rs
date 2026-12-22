@@ -44,7 +44,9 @@ unsafe extern "system" fn open_step(h: HWND, _: u32, id: usize, _: u32) {
         if t >= 1.0 {
             KillTimer(h, id);
             // video and caret draw faster on a plain window
-            SetWindowLongPtrW(h, GWL_EXSTYLE, GetWindowLongPtrW(h, GWL_EXSTYLE) & !(WS_EX_LAYERED as isize));
+            set_wl(h, GWL_EXSTYLE, get_wl(h, GWL_EXSTYLE) & !(WS_EX_LAYERED as isize));
+
+            //SetWindowLongPtrW(h, GWL_EXSTYLE, GetWindowLongPtrW(h, GWL_EXSTYLE) & !(WS_EX_LAYERED as isize));
             RedrawWindow_(h);
             OPENING.with_borrow_mut(|m| m.remove(&(h as isize)));
         }
