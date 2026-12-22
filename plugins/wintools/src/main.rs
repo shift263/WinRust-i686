@@ -21,6 +21,24 @@ mod theme;
 
 /// Order = icon resource ids 1.. in app.rc.
 const TOOLS: [&str; 8] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify"];
+use windows_sys::Win32::Foundation::HWND;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    GetWindowLongPtrW, SetWindowLongPtrW, WINDOW_LONG_PTR_INDEX,
+};
+
+/// # Safety
+/// `h` must be a valid window handle.
+#[inline]
+pub unsafe fn get_wl(h: HWND, i: WINDOW_LONG_PTR_INDEX) -> isize {
+    unsafe { GetWindowLongPtrW(h, i) as isize }
+}
+
+/// # Safety
+/// `h` must be a valid window handle.
+#[inline]
+pub unsafe fn set_wl(h: HWND, i: WINDOW_LONG_PTR_INDEX, v: isize) -> isize {
+    unsafe { SetWindowLongPtrW(h, i, v as _) as isize }
+}
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
