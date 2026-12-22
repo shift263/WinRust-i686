@@ -25,7 +25,7 @@ pub(super) unsafe fn open_app_search(hwnd: HWND) {
         SendMessageW(ed, WM_SETFONT, font as usize, 0);
         SendMessageW(ed, EM_LIMITTEXT, 256, 0);
         EDIT_PROC.store(
-    SetWindowLongPtrW(ed, GWLP_WNDPROC, edit_proc as usize as _) as isize,
+    SetWindowLongPtrW(ed, GWLP_WNDPROC, edit_proc as *const () as usize as _) as isize,
     std::sync::atomic::Ordering::Relaxed,
 );
   //EDIT_PROC.store(SetWindowLongPtrW(ed, GWLP_WNDPROC, edit_proc as *const () as isize), std::sync::atomic::Ordering::Relaxed);
@@ -98,7 +98,7 @@ pub(super) unsafe fn open_prompt(hwnd: HWND, pr: Prompt) {
         SendMessageW(ed, EM_LIMITTEXT, limit, 0);
         SendMessageW(ed, EM_SETMARGINS, 3, (6 * dpi / 96 * 0x10001) as isize); // left and right
         EDIT_PROC.store(
-    SetWindowLongPtrW(ed, GWLP_WNDPROC, edit_proc as usize as _) as isize,
+    SetWindowLongPtrW(ed, GWLP_WNDPROC, edit_proc as *const () as usize as _) as isize,
     std::sync::atomic::Ordering::Relaxed,
 );
   //EDIT_PROC.store(SetWindowLongPtrW(ed, GWLP_WNDPROC, edit_proc as *const () as isize), std::sync::atomic::Ordering::Relaxed);
