@@ -18,7 +18,7 @@ mod regperm;
 mod regsearch;
 mod richedit;
 mod theme;
-
+mod wl;
 /// Order = icon resource ids 1.. in app.rc.
 const TOOLS: [&str; 8] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify"];
 use windows_sys::Win32::Foundation::HWND;
