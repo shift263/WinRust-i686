@@ -20,6 +20,8 @@ use winrust_common::{
     style::{self, card, mix, pal},
     t, tf,
 };
+#[allow(unused_imports)]
+use crate::wl::{GetWindowLongPtrW, SetWindowLongPtrW};
 
 /// Anti-aliased shapes through GDI+ for the hand-painted Player: plain GDI rounds and glyphs look jagged at small sizes.
 mod g {
