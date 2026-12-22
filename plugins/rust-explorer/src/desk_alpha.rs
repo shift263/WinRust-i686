@@ -9,6 +9,8 @@
 use std::{cell::{Cell, RefCell}, collections::HashMap, mem::size_of, path::PathBuf, ptr, result::Result::Ok};
 use windows_sys::Win32::{Foundation::*, Graphics::{Gdi::*, GdiPlus::*}, UI::{Controls::*, Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*}};
 use crate::{ST, WALL, desk, desk_icons::{self, PX_PARGB, argb, draw_rounded_rect}, put, shown_name, ui, w};
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetClassLongPtrW, SetWindowLongPtrW};
 
 pub const WM_DESK_RENDER: u32 = WM_APP + 30;
 const WM_MOUSELEAVE: u32 = 0x02A3;
