@@ -3,6 +3,8 @@
 #![allow(unsafe_op_in_unsafe_fn)] // the arms sat inside an unsafe block
 
 use super::*;
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetClassLongPtrW, SetWindowLongPtrW};
 
 thread_local! { static LOOKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; } // a WM_LOOK is on its way
 
