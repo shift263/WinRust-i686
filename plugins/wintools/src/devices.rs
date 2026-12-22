@@ -69,13 +69,8 @@ fn load() {
     let mut groups: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     for (i, d) in devs.iter().enumerate() {
         let mut b = [0u16; 256];
-// detail 是 *mut / *const SP_DEVICE_INTERFACE_DETAIL_DATA_W
-let path: *const u16 = unsafe { (&raw const (*detail).DevicePath).cast::<u16>() };
-
-// detail 是 &SP_DEVICE_INTERFACE_DETAIL_DATA_W
-let path: *const u16 = (&raw const detail.DevicePath).cast::<u16>();
-
-        //let ok = unsafe { SetupDiGetClassDescriptionW(&d.data.ClassGuid, b.as_mut_ptr(), 256, null_mut()) } != 0;
+        let guid = d.data.ClassGuid;
+        let ok = unsafe { SetupDiGetClassDescriptionW(&d.data.ClassGuid, b.as_mut_ptr(), 256, null_mut()) } != 0;
         groups.entry(if ok { from_w(&b) } else { t!("Другие устройства", "Other devices", tw: "其他裝置").into() }).or_default().push(i);
     }
     DEVS.set(devs.clone());
