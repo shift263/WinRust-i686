@@ -9,7 +9,7 @@ use std::{
     path::PathBuf,
     sync::atomic::{AtomicU8, AtomicU64, Ordering::Relaxed},
 };
-
+pub mod wnd;
 #[cfg(feature = "audio")]
 pub mod audio;
 pub mod apps;
