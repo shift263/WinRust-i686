@@ -2,6 +2,8 @@
 //! layered window, keeps native thumbnails composited above its own paint.
 use super::*;
 use windows_sys::Win32::Graphics::Dwm::{DWM_BB_ENABLE, DWM_BLURBEHIND, DwmEnableBlurBehindWindow};
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetWindowLongPtrW};
 
 struct Buffer {
     dc: HDC,
