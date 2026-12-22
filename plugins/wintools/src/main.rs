@@ -21,10 +21,6 @@ mod theme;
 mod wl;
 /// Order = icon resource ids 1.. in app.rc.
 const TOOLS: [&str; 8] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify"];
-use windows_sys::Win32::Foundation::HWND;
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetWindowLongPtrW, SetWindowLongPtrW, WINDOW_LONG_PTR_INDEX,
-};
 
 /// # Safety
 /// `h` must be a valid window handle.
