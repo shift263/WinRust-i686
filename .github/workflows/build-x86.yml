@@ -1,3 +1,4 @@
+
 name: Build 32-bit (x86)
 
 on:
@@ -38,6 +39,10 @@ jobs:
             if ($n -ne $c) { Set-Content $_.FullName $n; "patched: $($_.Name)" }
           }
 
+      - name: 32 位单元测试 (common)          # ← 新增
+        shell: pwsh
+        run: cargo test -p winrust-common --target i686-pc-windows-msvc
+        
       - name: 构建全部
         shell: pwsh
         run: powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
