@@ -18,6 +18,8 @@ use windows_sys::Win32::{
     UI::Shell::ShellExecuteW,
 };
 use winrust_common::{style::pal, t};
+#[allow(unused_imports)]
+use crate::wl::{GetWindowLongPtrW, SetWindowLongPtrW};
 
 fn history() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinRust\notifications.tsv"))
