@@ -380,7 +380,7 @@ pub fn static_info() -> SysInfo {
         l2: cache[1],
         l3: cache[2],
         // «Виртуализация включена»: прошивка разрешила её либо уже работает гипервизор (CPUID.1:ECX[31])
-        virt: unsafe { winapi::um::processthreadsapi::IsProcessorFeaturePresent(21) } != 0 || (std::arch::x86_64::__cpuid(1).ecx >> 31) & 1 == 1,
+        virt: unsafe { winapi::um::processthreadsapi::IsProcessorFeaturePresent(21) } != 0 || cpuid_hypervisor_bit(),
         gpu_name: gpus.into_iter().next().unwrap_or_default(),
     }
 }
@@ -451,5 +451,21 @@ mod tests {
         eprintln!("base={}MHz perf={:.0}% sockets={} L1={}K L2={}K L3={}K virt={} gpu='{}'", i.base_mhz, s.cpu_perf, i.sockets, i.l1 / 1024, i.l2 / 1024, i.l3 / 1024, i.virt, i.gpu_name);
         eprintln!("disk active={:.0}% rd={:.0} wr={:.0} lat={:.2}ms | gpu={:.0}% ded={}MB shr={}MB pids={} | net={:?} util={:.2}%", s.disk_active, s.disk_read, s.disk_write, s.disk_ms, s.gpu_total, s.gpu_ded >> 20, s.gpu_shr >> 20, s.gpu_by_pid.len(), s.net, s.net_util);
         eprintln!("commit={}/{}MB cache={}MB paged={}MB nonpaged={}MB procs={} threads={} handles={}", m.commit_total >> 20, m.commit_limit >> 20, m.cache >> 20, m.paged >> 20, m.nonpaged >> 20, m.processes, m.threads, m.handles);
+    }
+}
+/// CPUID leaf 1, ECX bit 31: hypervisor present.
+#[inline]
+fn cpuid_hypervisor_bit() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        (std::arch::x86_64::__cpuid(1).ecx >> 31) & 1 == 1
+    }
+    #[cfg(target_arch = "x86")]
+    {
+        (std::arch::x86::__cpuid(1).ecx >> 31) & 1 == 1
+    }
+    #[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
+    {
+        false
     }
 }
