@@ -653,9 +653,13 @@ pub(crate) fn system_zip_name() -> Option<String> {
         let mut fi: super::SHFILEINFOW = unsafe { std::mem::zeroed() };
         let ok = unsafe { super::SHGetFileInfoW(wide(&f).as_ptr(), 0, &mut fi, size_of::<super::SHFILEINFOW>() as u32, super::SHGFI_DISPLAYNAME) };
         if ok != 0 {
-            let end = fi.szDisplayName.iter().position(|&c| c == 0).unwrap_or(fi.szDisplayName.len());
-            let s = String::from_utf16_lossy(&fi.szDisplayName[..end]);
-            if !s.is_empty() { return Some(s); }
+        let name = fi.szDisplayName; // 按值复制 packed 字段，不取引用
+        let end = name.iter().position(|&c| c == 0).unwrap_or(name.len());
+        let s = String::from_utf16_lossy(&name[..end]);
+ 
+            //let end = fi.szDisplayName.iter().position(|&c| c == 0).unwrap_or(fi.szDisplayName.len());
+            //let s = String::from_utf16_lossy(&fi.szDisplayName[..end]);
+        if !s.is_empty() { return Some(s); }
         }
         f.file_stem().map(|s| s.to_string_lossy().into_owned())
     }).clone()
