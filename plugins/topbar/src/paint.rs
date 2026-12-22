@@ -2,6 +2,8 @@
 //! (split out of main.rs; shares its items through `super::*`).
 
 use super::*;
+#[allow(unused_imports)]
+use crate::wl::{GetClassLongPtrW, GetWindowLongPtrW, SetWindowLongPtrW};
 
 thread_local! {
     // the running-app mark's own colour per app, by exe path (lower case): "path\tRRGGBB" lines
